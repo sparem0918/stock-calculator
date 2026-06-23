@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>주식 수익률 계산기 · 물타기 계산기</title>
   <style>
     :root {
@@ -16,11 +16,16 @@
       --danger: #dc2626;
       --good: #15803d;
       --warn: #b45309;
+      --blue-soft: #eff6ff;
+      --green-soft: #f0fdf4;
+      --red-soft: #fef2f2;
+      --gray-soft: #f8fafc;
       --shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
       --radius: 18px;
     }
 
     * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
     body {
       margin: 0;
       font-family: "Nanum Gothic", "Noto Sans KR", "Malgun Gothic", AppleSDGothicNeo, sans-serif;
@@ -38,12 +43,12 @@
     header {
       display: grid;
       gap: 12px;
-      margin-bottom: 20px;
+      margin-bottom: 18px;
     }
 
     h1 {
       margin: 0;
-      font-size: clamp(26px, 4vw, 40px);
+      font-size: clamp(24px, 4vw, 40px);
       letter-spacing: -0.04em;
     }
 
@@ -79,8 +84,9 @@
       padding: 10px 16px;
       background: transparent;
       color: #334155;
-      font-weight: 700;
+      font-weight: 800;
       cursor: pointer;
+      min-height: 42px;
     }
 
     .tab-btn.active {
@@ -120,7 +126,7 @@
       gap: 6px;
       font-size: 13px;
       color: #475569;
-      font-weight: 700;
+      font-weight: 800;
     }
 
     input, select {
@@ -132,6 +138,7 @@
       font-size: 16px;
       color: var(--text);
       outline: none;
+      min-height: 46px;
     }
 
     input:focus, select:focus {
@@ -154,11 +161,11 @@
       align-items: center;
       color: #475569;
       font-size: 14px;
-      font-weight: 700;
+      font-weight: 800;
       margin-top: 4px;
     }
 
-    .checkbox input { width: auto; }
+    .checkbox input { width: auto; min-height: auto; }
 
     .actions {
       display: flex;
@@ -172,8 +179,9 @@
       border-radius: 12px;
       padding: 12px 16px;
       font-size: 15px;
-      font-weight: 800;
+      font-weight: 900;
       cursor: pointer;
+      min-height: 46px;
     }
 
     .primary { background: var(--primary); color: #fff; }
@@ -196,6 +204,8 @@
     }
 
     .metric:last-child { border-bottom: 0; }
+    .metric span:first-child { color: var(--muted); font-size: 14px; }
+    .metric strong { font-size: 18px; text-align: right; }
 
     .target-summary {
       margin-top: 14px;
@@ -205,7 +215,87 @@
       border: 1px solid #bfdbfe;
       color: #1e3a8a;
       font-size: 14px;
-      font-weight: 800;
+      font-weight: 900;
+    }
+
+    .target-panel {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+    }
+
+    .target-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .target-title-row h4 {
+      margin: 0;
+      font-size: 16px;
+      letter-spacing: -0.03em;
+    }
+
+    .range-chip {
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+
+    .target-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(142px, 1fr));
+      gap: 10px;
+    }
+
+    .target-card {
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 12px;
+      background: #fff;
+    }
+
+    .target-card.negative { background: var(--red-soft); }
+    .target-card.positive { background: var(--green-soft); }
+    .target-card.zero { background: var(--gray-soft); }
+    .target-card.selected {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+
+    .target-rate {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 900;
+      margin-bottom: 5px;
+    }
+
+    .target-price {
+      font-size: 17px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      word-break: keep-all;
+    }
+
+    .target-sub {
+      margin-top: 5px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .target-exact {
+      margin-top: 2px;
+      font-size: 11px;
+      color: #64748b;
     }
 
     .table-wrap {
@@ -230,34 +320,15 @@
       white-space: nowrap;
     }
 
-    th:first-child, td:first-child {
-      text-align: left;
-    }
-
-    th {
-      background: #f8fafc;
-      color: #475569;
-      font-weight: 900;
-    }
-
-    tr:last-child td {
-      border-bottom: 0;
-    }
-
-    tr.highlight-row td {
-      background: #eff6ff;
-      font-weight: 900;
-      color: #1d4ed8;
-    }
+    th:first-child, td:first-child { text-align: left; }
+    th { background: #f8fafc; color: #475569; font-weight: 900; }
+    tr:last-child td { border-bottom: 0; }
 
     .mini-note {
       margin-top: 8px;
       color: var(--muted);
       font-size: 12px;
     }
-
-    .metric span:first-child { color: var(--muted); font-size: 14px; }
-    .metric strong { font-size: 18px; text-align: right; }
 
     .profit { color: var(--danger); }
     .loss { color: #2563eb; }
@@ -294,14 +365,41 @@
       background: #f1f5f9;
       color: #475569;
       font-size: 12px;
-      font-weight: 800;
+      font-weight: 900;
     }
 
     @media (max-width: 860px) {
+      .wrap { padding: 18px 12px 44px; }
       .grid { grid-template-columns: 1fr; }
       .form-grid { grid-template-columns: 1fr; }
-      .tabs { width: 100%; }
+      .tabs { width: 100%; position: sticky; top: 0; z-index: 20; border-radius: 16px; }
       .tab-btn { flex: 1; }
+    }
+
+    @media (max-width: 520px) {
+      body { background: #f5f7fb; }
+      .wrap { padding: 10px 8px 32px; }
+      header { gap: 8px; margin-bottom: 10px; }
+      h1 { font-size: 22px; }
+      .subtitle, .notice { font-size: 12px; }
+      .notice { padding: 10px; border-radius: 12px; }
+      .pill { font-size: 11px; line-height: 1.35; }
+      .card { padding: 16px; border-radius: 16px; box-shadow: 0 8px 18px rgba(15, 23, 42, 0.07); }
+      .card h2, .card h3 { font-size: 20px; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; }
+      .actions .primary { grid-column: 1 / -1; }
+      .metric { grid-template-columns: 1fr; gap: 4px; padding: 11px 0; }
+      .metric strong { text-align: left; font-size: 17px; }
+      .target-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .target-card { padding: 10px; }
+      .target-price { font-size: 15px; }
+      .target-exact { display: none; }
+      input, select { font-size: 16px; }
+    }
+
+    @media (max-width: 360px) {
+      .target-grid { grid-template-columns: 1fr; }
+      .actions { grid-template-columns: 1fr; }
     }
 
     @media print {
@@ -316,7 +414,7 @@
     <header>
       <span class="pill">키움증권 온라인 기본값: KRX 0.015% · NXT 0.0145% · 주식 매도세 0.20%</span>
       <h1>주식 수익률 계산기 · 물타기 계산기</h1>
-      <p class="subtitle">매수가, 수량, 수수료, 거래세를 반영해 목표 수익률별 매도 단가를 제안하고, 추가매수 후 새 평단가를 확인합니다.</p>
+      <p class="subtitle">매도가 또는 목표 수익률 중 하나만 입력해도 손익과 목표 매도가를 계산합니다.</p>
       <div class="notice">키움증권 국내주식 온라인 기준으로 기본값을 맞췄습니다. KRX는 0.015%, NXT는 0.0145% 수수료를 적용하며, 일반 국내 상장주식 매도 시 거래세 등 0.20%를 기본 반영합니다. ETF·ETN·이벤트 수수료·계좌 유형에 따라 실제 금액은 달라질 수 있습니다.</div>
     </header>
 
@@ -331,18 +429,18 @@
           <h2>수익률 계산</h2>
           <div class="form-grid">
             <label>매수 단가
-              <input id="pBuyPrice" inputmode="decimal" placeholder="예: 50000" value="50000">
+              <input id="pBuyPrice" inputmode="decimal" placeholder="예: 2531800" value="">
             </label>
             <label>보유 수량
-              <input id="pQty" inputmode="decimal" placeholder="예: 10" value="10">
+              <input id="pQty" inputmode="decimal" placeholder="예: 36" value="">
             </label>
             <label>매도 단가
-              <input id="pSellPrice" inputmode="decimal" placeholder="입력 시 실제 손익 계산" value="">
-              <span class="hint">비워두면 목표 수익률 기준 제안 매도가만 계산합니다.</span>
+              <input id="pSellPrice" inputmode="decimal" placeholder="예: 2791400" value="">
+              <span class="hint">입력하면 실제 예상 손익률을 계산합니다.</span>
             </label>
             <label>목표 수익률(%)
-              <input id="pTargetRate" inputmode="decimal" placeholder="예: 5" value="5">
-              <span class="hint">목표 수익률 달성 매도가를 바로 제안합니다.</span>
+              <input id="pTargetRate" inputmode="decimal" placeholder="예: 5" value="">
+              <span class="hint">입력하면 목표 매도가를 제안합니다.</span>
             </label>
             <label class="full">키움증권 수수료 기준
               <select id="pFeePreset">
@@ -362,13 +460,14 @@
               <input id="pTax" inputmode="decimal" value="0.20">
               <span class="hint">일반 국내 상장주식 매도 기준입니다.</span>
             </label>
-            <label>반올림 단위
+            <label>올림 단위
               <select id="pRoundUnit">
                 <option value="1">1원</option>
                 <option value="10">10원</option>
                 <option value="100" selected>100원</option>
                 <option value="1000">1,000원</option>
               </select>
+              <span class="hint">목표 수익률 달성을 위해 해당 단위로 올림 처리합니다.</span>
             </label>
           </div>
           <div class="actions">
@@ -471,11 +570,21 @@
   <script>
     const $ = (id) => document.getElementById(id);
 
+    function hasInput(id) {
+      return String($(id).value || '').replace(/,/g, '').trim() !== '';
+    }
+
     function parseNumber(value) {
       if (value === null || value === undefined) return 0;
       const cleaned = String(value).replace(/,/g, '').trim();
       const n = Number(cleaned);
       return Number.isFinite(n) ? n : 0;
+    }
+
+    function parseOptional(id) {
+      if (!hasInput(id)) return null;
+      const n = parseNumber($(id).value);
+      return Number.isFinite(n) ? n : null;
     }
 
     function fmtWon(value, decimals = 0) {
@@ -511,11 +620,6 @@
       return Math.ceil(value / unit) * unit;
     }
 
-    function roundNearest(value, unit) {
-      if (!Number.isFinite(value) || unit <= 0) return value;
-      return Math.round(value / unit) * unit;
-    }
-
     const KIWOOM_FEES = {
       krx: 0.015,
       nxt: 0.0145
@@ -534,8 +638,8 @@
     function getProfitInputs() {
       const buyPrice = parseNumber($('pBuyPrice').value);
       const qty = parseNumber($('pQty').value);
-      const sellPrice = parseNumber($('pSellPrice').value);
-      const targetRate = parseNumber($('pTargetRate').value);
+      const sellPrice = parseOptional('pSellPrice');
+      const targetRate = parseOptional('pTargetRate');
       const buyFeeRate = parseNumber($('pBuyFee').value) / 100;
       const sellFeeRate = parseNumber($('pSellFee').value) / 100;
       const taxRate = parseNumber($('pTax').value) / 100;
@@ -562,45 +666,34 @@
       return { sellAmount, sellFee, tax, settlement, pnl, returnRate };
     }
 
-    function makeTargetTable(inputs) {
-      const rows = [];
+    function makeTargetGrid(inputs) {
+      const cards = [];
       for (let rate = -10; rate <= 10; rate += 1) {
         const exactPrice = targetSellPriceForRate(inputs, rate);
         const roundedPrice = roundUpTo(exactPrice, inputs.roundUnit);
         const roundedResult = returnRateAtSellPrice(inputs, roundedPrice);
-        const isHighlight = Math.abs(rate - inputs.targetRate) < 0.000001;
-        rows.push(`
-          <tr class="${isHighlight ? 'highlight-row' : ''}">
-            <td>${fmtPct(rate)}</td>
-            <td>${fmtWon(exactPrice, 2)}</td>
-            <td>${fmtWon(roundedPrice)}</td>
-            <td class="${colorClass(roundedResult.returnRate)}">${fmtPct(roundedResult.returnRate)}</td>
-          </tr>
+        const selected = inputs.targetRate !== null && Math.abs(rate - inputs.targetRate) < 0.000001;
+        const tone = rate < 0 ? 'negative' : rate > 0 ? 'positive' : 'zero';
+        const sign = rate > 0 ? '+' : '';
+        cards.push(`
+          <article class="target-card ${tone} ${selected ? 'selected' : ''}" data-rate="${sign}${rate}%" data-price="${fmtWon(roundedPrice)}" data-exact="${fmtWon(exactPrice, 2)}" data-return="${fmtPct(roundedResult.returnRate)}">
+            <div class="target-rate">${sign}${rate}% 목표</div>
+            <div class="target-price">${fmtWon(roundedPrice)}</div>
+            <div class="target-sub">올림 매도가</div>
+            <div class="target-exact">정확가 ${fmtWon(exactPrice, 2)} · 예상 ${fmtPct(roundedResult.returnRate)}</div>
+          </article>
         `);
       }
 
       return `
-        <div class="target-summary">
-          목표 ${fmtPct(inputs.targetRate)} 기준 제안 매도가는
-          ${fmtWon(targetSellPriceForRate(inputs, inputs.targetRate), 2)}
-          입니다. 선택한 반올림 단위 기준으로는
-          ${fmtWon(roundUpTo(targetSellPriceForRate(inputs, inputs.targetRate), inputs.roundUnit))}
-          이상이 필요합니다.
-        </div>
-        <div class="table-wrap">
-          <table aria-label="목표 수익률별 필요 매도 단가">
-            <thead>
-              <tr>
-                <th>목표 수익률</th>
-                <th>필요 매도단가</th>
-                <th>반올림 매도가</th>
-                <th>반올림 후 예상 수익률</th>
-              </tr>
-            </thead>
-            <tbody>${rows.join('')}</tbody>
-          </table>
-        </div>
-        <p class="mini-note">표는 매수 수수료, 매도 수수료, 매도 거래세를 모두 반영한 기준입니다. 반올림 매도가는 선택한 단위로 올림 처리했습니다.</p>
+        <section class="target-panel" aria-label="목표수익률 자동 계산표">
+          <div class="target-title-row">
+            <h4>목표수익률 자동 계산표</h4>
+            <span class="range-chip">-10% ~ +10%</span>
+          </div>
+          <div class="target-grid">${cards.join('')}</div>
+          <p class="mini-note">카드 금액은 선택한 올림 단위 기준입니다. 매수 수수료, 매도 수수료, 매도 거래세를 모두 반영했습니다.</p>
+        </section>
       `;
     }
 
@@ -608,7 +701,7 @@
       const inputs = getProfitInputs();
 
       if (inputs.buyPrice <= 0 || inputs.qty <= 0) {
-        $('profitResults').innerHTML = metric('안내', '매수 단가와 수량을 0보다 크게 입력하세요.', 'warn');
+        $('profitResults').innerHTML = metric('안내', '매수 단가와 수량을 먼저 입력하세요.', 'warn');
         return;
       }
 
@@ -617,20 +710,23 @@
         return;
       }
 
-      const targetSellPrice = targetSellPriceForRate(inputs, inputs.targetRate);
-      const targetRounded = roundUpTo(targetSellPrice, inputs.roundUnit);
       const breakEvenPrice = targetSellPriceForRate(inputs, 0);
       const breakEvenRounded = roundUpTo(breakEvenPrice, inputs.roundUnit);
 
       const rows = [
-        metric(`목표 ${fmtPct(inputs.targetRate)} 제안 매도가`, `${fmtWon(targetSellPrice, 2)} / 반올림 ${fmtWon(targetRounded)}`, 'good'),
-        metric('손익분기 제안 매도가', `${fmtWon(breakEvenPrice, 2)} / 반올림 ${fmtWon(breakEvenRounded)}`, 'good'),
         metric('총 매수금액', fmtWon(inputs.buyAmount), 'neutral'),
         metric('매수 수수료', fmtWon(inputs.buyFee, 2), 'neutral'),
-        metric('총 투입금', fmtWon(inputs.totalCost, 2), 'neutral')
+        metric('총 투입금', fmtWon(inputs.totalCost, 2), 'neutral'),
+        metric('손익분기 제안 매도가', `${fmtWon(breakEvenPrice, 2)} / 올림 ${fmtWon(breakEvenRounded)}`, 'good')
       ];
 
-      if (inputs.sellPrice > 0) {
+      if (inputs.targetRate !== null) {
+        const targetSellPrice = targetSellPriceForRate(inputs, inputs.targetRate);
+        const targetRounded = roundUpTo(targetSellPrice, inputs.roundUnit);
+        rows.unshift(metric(`목표 ${fmtPct(inputs.targetRate)} 제안 매도가`, `${fmtWon(targetSellPrice, 2)} / 올림 ${fmtWon(targetRounded)}`, 'good'));
+      }
+
+      if (inputs.sellPrice !== null && inputs.sellPrice > 0) {
         const actual = returnRateAtSellPrice(inputs, inputs.sellPrice);
         const effectiveSellUnit = actual.settlement / inputs.qty;
         rows.push(
@@ -642,11 +738,15 @@
           metric('예상 손익', fmtWon(actual.pnl, 2), colorClass(actual.pnl)),
           metric('예상 수익률', fmtPct(actual.returnRate), colorClass(actual.returnRate))
         );
-      } else {
-        rows.push(metric('매도 단가 미입력', '목표 수익률 기준 제안 매도가만 계산했습니다.', 'warn'));
+      } else if (inputs.sellPrice !== null && inputs.sellPrice <= 0) {
+        rows.push(metric('안내', '매도 단가는 0보다 크게 입력하세요.', 'warn'));
       }
 
-      $('profitResults').innerHTML = rows.join('') + makeTargetTable(inputs);
+      if (inputs.sellPrice === null && inputs.targetRate === null) {
+        rows.push(metric('안내', '매도 단가 또는 목표 수익률 중 하나만 입력해도 계산됩니다.', 'warn'));
+      }
+
+      $('profitResults').innerHTML = rows.join('') + makeTargetGrid(inputs);
     }
 
     function calculateAverage() {
@@ -736,6 +836,15 @@
         return `${label}: ${value}`;
       });
 
+      const cards = Array.from(container.querySelectorAll('.target-card'));
+      if (cards.length) {
+        lines.push('');
+        lines.push('목표수익률\t올림 매도가\t정확가\t반영 수익률');
+        cards.forEach(card => {
+          lines.push(`${card.dataset.rate}\t${card.dataset.price}\t${card.dataset.exact}\t${card.dataset.return}`);
+        });
+      }
+
       const table = container.querySelector('table');
       if (table) {
         const headers = Array.from(table.querySelectorAll('thead th')).map(th => th.textContent.trim());
@@ -763,6 +872,7 @@
       const amountMode = $('aMode').value === 'amount';
       $('aAddQtyWrap').classList.toggle('hidden', amountMode);
       $('aAddAmountWrap').classList.toggle('hidden', !amountMode);
+      calculateAverage();
     });
 
     $('pFeePreset').addEventListener('change', () => {
@@ -773,23 +883,34 @@
       applyFeePreset('aFeePreset', ['aBuyFee', 'aSellFee']);
       calculateAverage();
     });
-    ['pBuyFee', 'pSellFee'].forEach(id => $(id).addEventListener('input', () => markCustom('pFeePreset')));
-    ['aBuyFee', 'aSellFee'].forEach(id => $(id).addEventListener('input', () => markCustom('aFeePreset')));
+    ['pBuyFee', 'pSellFee'].forEach(id => $(id).addEventListener('input', () => { markCustom('pFeePreset'); calculateProfit(); }));
+    ['aBuyFee', 'aSellFee'].forEach(id => $(id).addEventListener('input', () => { markCustom('aFeePreset'); calculateAverage(); }));
 
     $('calcProfit').addEventListener('click', calculateProfit);
     $('calcAverage').addEventListener('click', calculateAverage);
     $('copyProfit').addEventListener('click', () => copyTextFromResults('profitResults'));
     $('copyAverage').addEventListener('click', () => copyTextFromResults('averageResults'));
 
+    ['pBuyPrice', 'pQty', 'pSellPrice', 'pTargetRate', 'pTax', 'pRoundUnit'].forEach(id => {
+      $(id).addEventListener('input', calculateProfit);
+      $(id).addEventListener('change', calculateProfit);
+    });
+
+    ['aAvg', 'aQty', 'aBuyPrice', 'aAddQty', 'aAddAmount', 'aMarketPrice', 'aTargetAvg', 'aTax', 'aFractional'].forEach(id => {
+      $(id).addEventListener('input', calculateAverage);
+      $(id).addEventListener('change', calculateAverage);
+    });
+
     $('resetProfit').addEventListener('click', () => {
       $('pBuyPrice').value = '';
       $('pQty').value = '';
       $('pSellPrice').value = '';
-      $('pTargetRate').value = '5';
+      $('pTargetRate').value = '';
       $('pFeePreset').value = 'krx';
       $('pBuyFee').value = '0.015';
       $('pSellFee').value = '0.015';
       $('pTax').value = '0.20';
+      $('pRoundUnit').value = '100';
       $('profitResults').innerHTML = '';
     });
 
